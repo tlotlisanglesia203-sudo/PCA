@@ -1,0 +1,50 @@
+# ───────────────────────────────────────────────────────────────
+#  PCA - Apache rules (needs mod_rewrite, AllowOverride All)
+# ───────────────────────────────────────────────────────────────
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+ServerSignature Off
+
+<IfModule mod_rewrite.c>
+RewriteEngine On
+# If the site lives in a sub-folder (e.g. https://example.org/pca/) change this to: RewriteBase /pca/
+RewriteBase /
+
+# 1) /login.php  ->  301 to /login   (only when the browser really asked for a .php address)
+RewriteCond %{THE_REQUEST} \s/+(?:[^\s?]*/)?([^\s?/]+)\.php[\s?] [NC]
+RewriteRule ^(.+)\.php$ $1 [R=301,L,NC]
+
+# 2) /index  ->  /
+RewriteRule ^index$ / [R=301,L]
+
+# 3) /login  ->  login.php   (internal, the visitor never sees the extension)
+RewriteCond %{REQUEST_FILENAME} !-d
+RewriteCond %{REQUEST_FILENAME}.php -f
+RewriteRule ^([^.]+)$ $1.php [L]
+</IfModule>
+
+# Never serve hidden files, SQL, logs, backups, markdown, config
+<FilesMatch "(^\.|\.(sql|log|md|bak|old|orig|swp|ini|env|sample|dist|json|lock|txt)$)">
+    Require all denied
+</FilesMatch>
+<FilesMatch "^robots\.txt$">
+    Require all granted
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header always unset X-Powered-By
+    <FilesMatch "\.(png|jpe?g|gif|webp|svg|ico|css|js|woff2?)$">
+        Header set Cache-Control "public, max-age=604800"
+    </FilesMatch>
+</IfModule>
+
+# PHP limits (mod_php only; PHP-FPM / CGI hosts use .user.ini instead)
+<IfModule mod_php.c>
+    php_flag display_errors off
+    php_flag log_errors on
+    php_flag expose_php off
+    php_value upload_max_filesize 16M
+    php_value post_max_size 36M
+    php_flag session.cookie_httponly on
+    php_flag session.use_strict_mode on
+</IfModule>

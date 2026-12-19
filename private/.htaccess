@@ -1,0 +1,2 @@
+# Nothing in /private may ever be served over HTTP.
+Require all denied

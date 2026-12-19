@@ -1,0 +1,7 @@
+User-agent: *
+Disallow: /admin_login
+Disallow: /superadmin
+Disallow: /investigator
+Disallow: /reviewer_dashboard
+Disallow: /viewer_dashboard
+Disallow: /audit_log_viewer

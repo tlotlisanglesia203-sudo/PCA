@@ -1,0 +1,12 @@
+# Secrets - never commit
+private/config.php
+.env
+*.env
+
+# Logs / junk
+*.log
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.zip
